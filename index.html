@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OOP — Object Oriented Programming</title>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;1,300&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   RESET & CSS CUSTOM PROPERTIES
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* Colour palette */
+  --c-bg:      #04040a;
+  --c-surface: rgba(255,255,255,0.04);
+  --c-border:  rgba(255,255,255,0.08);
+  --c-glow:    #5d9cf5;
+  --c-accent:  #a78bfa;
+  --c-hot:     #f472b6;
+  --c-text:    #e8e8f0;
+  --c-muted:   rgba(232,232,240,0.45);
+
+  /* Typography */
+  --font-disp: 'Bebas Neue', sans-serif;
+  --font-body: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+
+  /* Motion */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Spacing scale */
+  --space-xs:  0.5rem;
+  --space-sm:  1rem;
+  --space-md:  1.5rem;
+  --space-lg:  2.5rem;
+  --space-xl:  4rem;
+
+  /* Layout */
+  --container: 1200px;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+html { scroll-behavior: auto; overflow-x: hidden; }
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  cursor: none;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+#cursor-dot {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--c-glow);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 8px 2px rgba(93,156,245,0.45);
+  transition: width .15s, height .15s, background .15s;
+}
+
+#cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(93,156,245,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: width .3s var(--ease-out), height .3s var(--ease-out), border-color .3s;
+}
+
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring {
+  width: 52px; height: 52px;
+  border-color: var(--c-accent);
+}
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--c-bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 10000;
+}
+
+.loader-logo {
+  font-family: var(--font-disp);
+  font-size: clamp(4rem, 12vw, 10rem);
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, var(--c-glow), var(--c-accent), var(--c-hot));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0;
+}
+
+.loader-bar-wrap {
+  width: min(340px, 60vw);
+  height: 2px;
+  background: var(--c-border);
+  border-radius: 99px;
+  margin-top: var(--space-lg);
+  overflow: hidden;
+}
+
+.loader-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--c-glow), var(--c-accent));
+  border-radius: 99px;
+  box-shadow: 0 0 10px rgba(93,156,245,0.5);
+}
+
+.loader-label {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--c-muted);
+  margin-top: var(--space-sm);
+  letter-spacing: .15em;
+}
+
+/* ============================================================
+   SCROLL PROGRESS BAR
+   ============================================================ */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--c-glow), var(--c-accent), var(--c-hot));
+  z-index: 1000;
+  box-shadow: 0 0 8px rgba(93,156,245,0.5);
+  transition: width .05s linear;
+}
+
+/* ============================================================
+   SIDE NAV DOTS
+   ============================================================ */
+#side-nav {
+  position: fixed;
+  right: 1.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  z-index: 500;
+}
+
+.nav-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--c-border);
+  border: 1px solid rgba(255,255,255,0.15);
+  cursor: pointer;
+  transition: transform .3s var(--ease-out), background .3s, box-shadow .3s;
+  position: relative;
+}
+
+.nav-dot::after {
+  content: attr(data-label);
+  position: absolute;
+  right: 1.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  color: var(--c-muted);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+.nav-dot:hover::after { opacity: 1; }
+
+.nav-dot.active {
+  background: var(--c-glow);
+  box-shadow: 0 0 8px rgba(93,156,245,0.6);
+  transform: scale(1.4);
+}
+
+/* ============================================================
+   PARTICLES CANVAS
+   ============================================================ */
+#particles-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .85;
+}
+
+/* ============================================================
+   PARALLAX BACKGROUND LAYERS — toned-down glows
+   ============================================================ */
+.bg-layer {
+  position: fixed;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#bg-far {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%, rgba(93,156,245,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 70%, rgba(167,139,250,0.04) 0%, transparent 70%);
+}
+
+#bg-mid {
+  background:
+    radial-gradient(ellipse 40% 40% at 60% 20%, rgba(244,114,182,0.04) 0%, transparent 65%),
+    radial-gradient(ellipse 35% 35% at 30% 75%, rgba(93,156,245,0.03) 0%, transparent 65%);
+}
+
+#bg-near {
+  background:
+    radial-gradient(ellipse 25% 30% at 75% 50%, rgba(167,139,250,0.03) 0%, transparent 60%);
+}
+
+/* Subtle grid */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size: 80px 80px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* ============================================================
+   AURORA ORBS
+   ============================================================ */
+.aurora-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  animation: orbFloat linear infinite;
+}
+
+@keyframes orbFloat {
+  0%   { transform: translate(0, 0)      scale(1);    }
+  33%  { transform: translate(40px, -60px) scale(1.08); }
+  66%  { transform: translate(-30px, 40px) scale(.95);  }
+  100% { transform: translate(0, 0)      scale(1);    }
+}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+.section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 7rem 2rem;
+  overflow: hidden;
+}
+
+/* Consistent inner container width */
+.section-inner {
+  max-width: var(--container);
+  width: 100%;
+}
+
+/* Fade-up animation targets */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px) scale(0.97);
+  will-change: opacity, transform;
+}
+
+/* ============================================================
+   GLASS CARD — optimised backdrop-filter
+   ============================================================ */
+.glass {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-radius: var(--radius-lg);
+}
+
+/* ============================================================
+   TYPOGRAPHY HELPERS
+   ============================================================ */
+.display-title {
+  font-family: var(--font-disp);
+  font-size: clamp(4.5rem, 13vw, 12rem);
+  line-height: .9;
+  letter-spacing: .02em;
+}
+
+.section-title {
+  font-family: var(--font-disp);
+  font-size: clamp(2.8rem, 6.5vw, 5.5rem);
+  letter-spacing: .03em;
+  line-height: 1;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--c-glow) 0%, var(--c-accent) 50%, var(--c-hot) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .12em;
+  color: var(--c-muted);
+}
+
+.glow-line {
+  display: inline-block;
+  position: relative;
+}
+
+.glow-line::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: -4px;
+  width: 0; height: 2px;
+  background: linear-gradient(90deg, var(--c-glow), var(--c-accent));
+  border-radius: 99px;
+  transition: width .5s var(--ease-out);
+  box-shadow: 0 0 6px rgba(93,156,245,0.5);
+}
+
+.glow-line:hover::after { width: 100%; }
+
+/* ============================================================
+   SECTION 1 — INTRO
+   ============================================================ */
+#intro {
+  flex-direction: column;
+  text-align: center;
+}
+
+.intro-eyebrow {
+  display: inline-block;
+  padding: .3rem 1.1rem;
+  border: 1px solid var(--c-border);
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .18em;
+  color: var(--c-muted);
+  margin-bottom: var(--space-lg);
+  background: var(--c-surface);
+  backdrop-filter: blur(10px);
+}
+
+.intro-sub {
+  font-size: clamp(.95rem, 2.2vw, 1.3rem);
+  color: var(--c-muted);
+  max-width: 580px;
+  margin: var(--space-md) auto 0;
+  line-height: 1.75;
+  font-weight: 400;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  opacity: .5;
+}
+
+.scroll-hint span {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: .2em;
+  color: var(--c-muted);
+}
+
+.scroll-arrow {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, transparent, var(--c-glow));
+  animation: scrollArrow 2.4s ease-in-out infinite;
+}
+
+@keyframes scrollArrow {
+  0%,100% { transform: scaleY(1); opacity: .5; }
+  50%      { transform: scaleY(1.25); opacity: 1; }
+}
+
+/* ============================================================
+   SECTION 2 — HISTORY
+   ============================================================ */
+.history-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  max-width: var(--container);
+  width: 100%;
+  align-items: center;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--c-glow), var(--c-accent), transparent);
+  opacity: .3;
+}
+
+.timeline-item {
+  display: flex;
+  gap: var(--space-md);
+  padding: 1.1rem 0;
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.timeline-dot {
+  flex-shrink: 0;
+  width: 2rem; height: 2rem;
+  border-radius: 50%;
+  background: var(--c-bg);
+  border: 2px solid var(--c-glow);
+  box-shadow: 0 0 8px rgba(93,156,245,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: .55rem;
+  color: var(--c-glow);
+  margin-top: .3rem;
+}
+
+.timeline-year {
+  font-family: var(--font-disp);
+  font-size: 1.5rem;
+  color: var(--c-glow);
+  line-height: 1;
+}
+
+.timeline-desc {
+  font-size: .88rem;
+  color: var(--c-muted);
+  line-height: 1.65;
+  margin-top: .2rem;
+}
+
+.history-visual {
+  position: relative;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(36px);
+  pointer-events: none;
+}
+
+.orb-1 { width: 180px; height: 180px; background: rgba(93,156,245,0.1);  top: 20%; left: 10%; }
+.orb-2 { width: 140px; height: 140px; background: rgba(167,139,250,0.08); bottom: 15%; right: 5%; }
+
+.code-card {
+  padding: 2rem;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  line-height: 1.8;
+  color: var(--c-muted);
+  max-width: 320px;
+  position: relative;
+}
+
+.code-card .kw  { color: var(--c-accent); }
+.code-card .cls { color: var(--c-glow); }
+.code-card .str { color: var(--c-hot); }
+.code-card .cm  { color: rgba(255,255,255,0.22); font-style: italic; }
+
+/* ============================================================
+   SECTION 3 — CORE CONCEPTS
+   3 columns desktop / 2 tablet / 1 mobile
+   ============================================================ */
+.concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+  max-width: var(--container);
+  width: 100%;
+}
+
+.concept-card {
+  padding: 2.25rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform .4s var(--ease-out), box-shadow .4s;
+  cursor: default;
+}
+
+.concept-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(93,156,245,0.05), transparent);
+  opacity: 0;
+  transition: opacity .4s;
+  pointer-events: none;
+}
+
+.concept-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+}
+
+.concept-card:hover::before { opacity: 1; }
+
+.concept-icon {
+  font-size: 2rem;
+  margin-bottom: var(--space-sm);
+  display: block;
+}
+
+.concept-title {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin-bottom: .5rem;
+  color: var(--c-text);
+}
+
+.concept-desc {
+  font-size: .84rem;
+  color: var(--c-muted);
+  line-height: 1.7;
+}
+
+.concept-num {
+  position: absolute;
+  top: .9rem; right: 1.1rem;
+  font-family: var(--font-disp);
+  font-size: 3rem;
+  color: rgba(255,255,255,.035);
+  line-height: 1;
+  user-select: none;
+}
+
+/* ============================================================
+   SECTION 4 — PILLARS
+   ============================================================ */
+.pillars-wrap {
+  max-width: var(--container);
+  width: 100%;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.75rem;
+  margin-top: var(--space-xl);
+}
+
+.pillar-card {
+  padding: 2.25rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.pillar-accent {
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  border-radius: 0 2px 2px 0;
+}
+
+.pillar-card:nth-child(1) .pillar-accent { background: var(--c-glow);   box-shadow: 3px 0 12px rgba(93,156,245,0.25); }
+.pillar-card:nth-child(2) .pillar-accent { background: var(--c-accent);  box-shadow: 3px 0 12px rgba(167,139,250,0.25); }
+.pillar-card:nth-child(3) .pillar-accent { background: var(--c-hot);     box-shadow: 3px 0 12px rgba(244,114,182,0.25); }
+.pillar-card:nth-child(4) .pillar-accent { background: #34d399;           box-shadow: 3px 0 12px rgba(52,211,153,0.25); }
+
+.pillar-name {
+  font-family: var(--font-disp);
+  font-size: 1.9rem;
+  margin-bottom: .75rem;
+  letter-spacing: .04em;
+}
+
+.pillar-card:nth-child(1) .pillar-name { color: var(--c-glow); }
+.pillar-card:nth-child(2) .pillar-name { color: var(--c-accent); }
+.pillar-card:nth-child(3) .pillar-name { color: var(--c-hot); }
+.pillar-card:nth-child(4) .pillar-name { color: #34d399; }
+
+.pillar-desc {
+  font-size: .88rem;
+  color: var(--c-muted);
+  line-height: 1.75;
+  margin-bottom: var(--space-sm);
+}
+
+.pillar-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: .1em;
+  padding: .22rem .65rem;
+  border-radius: 99px;
+  background: rgba(255,255,255,.04);
+  color: var(--c-muted);
+  border: 1px solid var(--c-border);
+  margin-right: .4rem;
+  margin-top: .3rem;
+}
+
+/* ============================================================
+   SECTION 5 — FEATURES
+   ============================================================ */
+.features-container {
+  max-width: var(--container);
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.feature-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 1.1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  transition: border-color .3s, background .3s;
+  cursor: default;
+}
+
+.feature-row:hover {
+  border-color: var(--c-border);
+  background: var(--c-surface);
+}
+
+.feature-icon-wrap {
+  width: 2.4rem; height: 2.4rem;
+  border-radius: .55rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  background: rgba(93,156,245,0.08);
+  border: 1px solid rgba(93,156,245,0.16);
+}
+
+.feature-title {
+  font-weight: 700;
+  font-size: .92rem;
+  margin-bottom: .25rem;
+}
+
+.feature-desc {
+  font-size: .81rem;
+  color: var(--c-muted);
+  line-height: 1.65;
+}
+
+.features-diagram {
+  position: relative;
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diagram-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--c-border);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Slower rotations — smoother presentation feel */
+.ring-outer { width: 320px; height: 320px; animation: rotateSlow 42s linear infinite; }
+.ring-mid   { width: 215px; height: 215px; animation: rotateSlow 28s linear infinite reverse; }
+.ring-core  { width: 96px;  height: 96px;  background: rgba(93,156,245,0.1); border-color: rgba(93,156,245,0.25); }
+
+@keyframes rotateSlow { to { transform: rotate(360deg); } }
+
+.ring-badge {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: .58rem;
+  color: var(--c-glow);
+  letter-spacing: .08em;
+  white-space: nowrap;
+  background: var(--c-bg);
+  padding: .18rem .45rem;
+  border-radius: 99px;
+  border: 1px solid rgba(93,156,245,0.2);
+}
+
+.core-label {
+  font-family: var(--font-disp);
+  font-size: 1.2rem;
+  color: var(--c-glow);
+  z-index: 2;
+  text-align: center;
+  letter-spacing: .08em;
+}
+
+/* ============================================================
+   SECTION 6 — CONCLUSION
+   ============================================================ */
+#conclusion {
+  flex-direction: column;
+  text-align: center;
+}
+
+.conclusion-card {
+  padding: 3.5rem 4rem;
+  max-width: 740px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.conclusion-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(93,156,245,0.05), transparent);
+  pointer-events: none;
+}
+
+.conclusion-tagline {
+  font-size: clamp(.9rem, 2.2vw, 1.2rem);
+  color: var(--c-muted);
+  line-height: 1.85;
+  margin-top: var(--space-md);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: var(--space-lg);
+  padding: .85rem 2rem;
+  background: linear-gradient(135deg, var(--c-glow), var(--c-accent));
+  border-radius: 99px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: .88rem;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 6px 24px rgba(93,156,245,0.25);
+  transition: transform .3s var(--ease-out), box-shadow .3s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 14px 36px rgba(93,156,245,0.38);
+}
+
+/* ============================================================
+   SECTION LABELS (TOP-LEFT)
+   ============================================================ */
+.section-label {
+  position: absolute;
+  top: 1.75rem; left: 2rem;
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: .18em;
+  color: var(--c-muted);
+  opacity: .5;
+}
+
+/* ============================================================
+   SECTION TITLE BLOCK (shared)
+   ============================================================ */
+.title-block { margin-bottom: var(--space-xl); }
+.title-block .section-title { display: block; }
+
+/* ============================================================
+   SOUND TOGGLE
+   ============================================================ */
+#sound-btn {
+  position: fixed;
+  bottom: 1.8rem;
+  right: 1.8rem;
+  z-index: 500;
+  width: 2.6rem; height: 2.6rem;
+  border-radius: 50%;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  color: var(--c-muted);
+  font-size: .95rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: border-color .3s, color .3s, box-shadow .3s;
+}
+
+#sound-btn:hover { border-color: var(--c-glow); color: var(--c-glow); box-shadow: 0 0 10px rgba(93,156,245,0.2); }
+#sound-btn.active { border-color: var(--c-accent); color: var(--c-accent); }
+
+/* ============================================================
+   CODE EXAMPLE BLOCKS
+   ============================================================ */
+.cpp-example {
+  margin-top: var(--space-md);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: rgba(4, 4, 14, 0.75);
+  border: 1px solid rgba(93,156,245,0.16);
+  /* Remove backdrop-filter here — parent already applies it, saves GPU */
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.03) inset,
+    0 6px 30px rgba(0,0,0,0.4);
+  transition: box-shadow .4s var(--ease-out), transform .4s var(--ease-out);
+  position: relative;
+}
+
+.cpp-example:hover {
+  box-shadow:
+    0 0 0 1px rgba(93,156,245,0.18) inset,
+    0 10px 48px rgba(0,0,0,0.5),
+    0 0 24px rgba(93,156,245,0.1);
+  transform: translateY(-2px);
+}
+
+.cpp-example-header {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem var(--space-sm);
+  background: rgba(255,255,255,0.025);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.cpp-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+}
+.cpp-dot-r { background: #ff5f57; box-shadow: 0 0 4px rgba(255,95,87,0.4); }
+.cpp-dot-y { background: #febc2e; box-shadow: 0 0 4px rgba(254,188,46,0.4); }
+.cpp-dot-g { background: #28c840; box-shadow: 0 0 4px rgba(40,200,64,0.4); }
+
+.cpp-filename {
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  color: rgba(255,255,255,0.28);
+  letter-spacing: .1em;
+  margin-left: .3rem;
+}
+
+.cpp-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: .53rem;
+  letter-spacing: .1em;
+  color: var(--c-glow);
+  padding: .12rem .45rem;
+  border-radius: 99px;
+  border: 1px solid rgba(93,156,245,0.22);
+  background: rgba(93,156,245,0.06);
+}
+
+.cpp-code {
+  padding: 1.1rem 1.3rem;
+  font-family: var(--font-mono);
+  font-size: .71rem;
+  line-height: 1.9;
+  color: rgba(232,232,240,0.72);
+  overflow-x: auto;
+  tab-size: 2;
+  white-space: pre;
+  /* Prevent code from breaking card layout */
+  max-width: 100%;
+  word-break: normal;
+}
+
+/* Syntax colours */
+.t-kw   { color: #c792ea; }
+.t-type { color: #82aaff; }
+.t-cls  { color: #ffcb6b; }
+.t-fn   { color: #82aaff; }
+.t-str  { color: #c3e88d; }
+.t-num  { color: #f78c6c; }
+.t-cm   { color: rgba(255,255,255,.25); font-style:italic; }
+.t-op   { color: #89ddff; }
+.t-acc  { color: #f472b6; }
+.t-pre  { color: #c792ea; }
+
+.cpp-note {
+  font-size: .76rem;
+  color: var(--c-muted);
+  line-height: 1.65;
+  padding: .7rem 1.3rem .9rem;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  background: rgba(255,255,255,0.012);
+}
+
+.cpp-note strong { color: var(--c-text); }
+
+/* Pillar code examples stay inside pillar cards */
+.pillar-card .cpp-example { margin-top: 1.1rem; }
+
+/* ============================================================
+   3D FLIP CARD SYSTEM
+   ============================================================ */
+
+/* Outer wrapper — sets the 3D stage */
+.flip-wrap {
+  perspective: 1200px;
+  margin-top: var(--space-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.pillar-card .flip-wrap { margin-top: 1.2rem; }
+
+/*
+  Strategy: both faces are stacked via CSS grid so the container
+  naturally takes the height of the TALLER face.
+*/
+.flip-inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.35, 0.0, 0.25, 1.0);
+  border-radius: var(--radius-md);
+  will-change: transform;
+}
+
+.flip-wrap.flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+
+/* Both faces sit in the same grid cell → stack perfectly */
+.flip-front,
+.flip-back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: rgba(4, 4, 14, 0.82);
+  border: 1px solid rgba(93,156,245,0.16);
+  /* Single minimal blur — no saturate overhead */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.03) inset,
+    0 6px 28px rgba(0,0,0,0.4);
+  transition: box-shadow 0.4s var(--ease-out);
+  pointer-events: none;
+}
+
+/* Only the visible face accepts clicks */
+.flip-front { pointer-events: auto; }
+.flip-wrap.flipped .flip-back  { pointer-events: auto; }
+.flip-wrap.flipped .flip-front { pointer-events: none; }
+
+/* Back face */
+.flip-back {
+  transform: rotateY(180deg);
+  border-color: rgba(255,212,59,0.18);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.03) inset,
+    0 6px 28px rgba(0,0,0,0.4),
+    0 0 18px rgba(255,212,59,0.07);
+}
+
+/* Hover glows — toned down */
+.flip-wrap:not(.flipped):hover .flip-front {
+  box-shadow:
+    0 0 0 1px rgba(93,156,245,0.2) inset,
+    0 10px 44px rgba(0,0,0,0.5),
+    0 0 26px rgba(93,156,245,0.12);
+}
+
+.flip-wrap.flipped:hover .flip-back {
+  box-shadow:
+    0 0 0 1px rgba(255,212,59,0.26) inset,
+    0 10px 44px rgba(0,0,0,0.5),
+    0 0 30px rgba(255,212,59,0.14);
+}
+
+/* Python-themed badge */
+.py-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: .55rem;
+  letter-spacing: .12em;
+  color: #ffd43b;
+  padding: .15rem .5rem;
+  border-radius: 99px;
+  border: 1px solid rgba(255,212,59,0.35);
+  background: rgba(255,212,59,0.09);
+}
+
+/* Python syntax colours (slightly different palette) */
+.py-kw  { color: #ff79c6; }   /* def, class, return, if       */
+.py-cls { color: #ffcb6b; }   /* class names                  */
+.py-fn  { color: #82aaff; }   /* function names               */
+.py-str { color: #c3e88d; }   /* strings                      */
+.py-num { color: #f78c6c; }   /* numbers                      */
+.py-cm  { color: rgba(255,255,255,.28); font-style:italic; } /* # comment */
+.py-op  { color: #89ddff; }   /* operators                    */
+.py-dec { color: #ffd43b; }   /* decorators @                 */
+.py-bi  { color: #c792ea; }   /* builtins: self, super, print */
+
+/* Flip hint pill — shows on front before first flip */
+.flip-hint {
+  position: absolute;
+  bottom: .6rem;
+  right: .75rem;
+  font-family: var(--font-mono);
+  font-size: .55rem;
+  letter-spacing: .1em;
+  color: rgba(93,156,245,0.6);
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  pointer-events: none;
+  animation: hintPulse 2.8s ease-in-out infinite;
+  z-index: 5;
+}
+
+.flip-hint svg {
+  width: 11px; height: 11px;
+  fill: none;
+  stroke: rgba(93,156,245,0.6);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@keyframes hintPulse {
+  0%,100% { opacity: .4; transform: translateX(0); }
+  50%      { opacity: .9; transform: translateX(3px); }
+}
+
+/* Hide hint once flipped (JS adds .ever-flipped to wrap) */
+.flip-wrap.ever-flipped .flip-hint { display: none; }
+
+/* Back label */
+.flip-back-label {
+  position: absolute;
+  bottom: .6rem;
+  right: .75rem;
+  font-family: var(--font-mono);
+  font-size: .55rem;
+  letter-spacing: .1em;
+  color: rgba(255,212,59,0.55);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+/* ============================================================
+   PRESENTERS GRID
+   ============================================================ */
+.presenters-wrap {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--c-border);
+}
+
+.presenters-label {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: .18em;
+  color: var(--c-muted);
+  margin-bottom: 1.1rem;
+  display: block;
+}
+
+.presenters-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+}
+
+.presenter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .42rem 1.1rem;
+  border-radius: 99px;
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  backdrop-filter: blur(10px);
+  transition: transform .3s var(--ease-out), box-shadow .3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.presenter-chip::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  filter: brightness(1.4);
+}
+
+.presenter-chip:hover { transform: translateY(-3px) scale(1.04); }
+
+/* Individual chip colour themes */
+.presenter-chip:nth-child(1) {
+  background: rgba(93,156,245,0.15);
+  border: 1px solid rgba(93,156,245,0.45);
+  color: #8db8f8;
+  box-shadow: 0 2px 14px rgba(93,156,245,0.15);
+}
+.presenter-chip:nth-child(1)::before { background: #5d9cf5; box-shadow: 0 0 6px rgba(93,156,245,0.8); }
+.presenter-chip:nth-child(1):hover   { box-shadow: 0 6px 24px rgba(93,156,245,0.35); }
+
+.presenter-chip:nth-child(2) {
+  background: rgba(167,139,250,0.15);
+  border: 1px solid rgba(167,139,250,0.45);
+  color: #c4adfc;
+  box-shadow: 0 2px 14px rgba(167,139,250,0.15);
+}
+.presenter-chip:nth-child(2)::before { background: #a78bfa; box-shadow: 0 0 6px rgba(167,139,250,0.8); }
+.presenter-chip:nth-child(2):hover   { box-shadow: 0 6px 24px rgba(167,139,250,0.35); }
+
+.presenter-chip:nth-child(3) {
+  background: rgba(244,114,182,0.15);
+  border: 1px solid rgba(244,114,182,0.45);
+  color: #f9a8d4;
+  box-shadow: 0 2px 14px rgba(244,114,182,0.15);
+}
+.presenter-chip:nth-child(3)::before { background: #f472b6; box-shadow: 0 0 6px rgba(244,114,182,0.8); }
+.presenter-chip:nth-child(3):hover   { box-shadow: 0 6px 24px rgba(244,114,182,0.35); }
+
+.presenter-chip:nth-child(4) {
+  background: rgba(52,211,153,0.15);
+  border: 1px solid rgba(52,211,153,0.45);
+  color: #6ee7b7;
+  box-shadow: 0 2px 14px rgba(52,211,153,0.15);
+}
+.presenter-chip:nth-child(4)::before { background: #34d399; box-shadow: 0 0 6px rgba(52,211,153,0.8); }
+.presenter-chip:nth-child(4):hover   { box-shadow: 0 6px 24px rgba(52,211,153,0.35); }
+
+.presenter-chip:nth-child(5) {
+  background: rgba(251,191,36,0.15);
+  border: 1px solid rgba(251,191,36,0.45);
+  color: #fcd34d;
+  box-shadow: 0 2px 14px rgba(251,191,36,0.15);
+}
+.presenter-chip:nth-child(5)::before { background: #fbbf24; box-shadow: 0 0 6px rgba(251,191,36,0.8); }
+.presenter-chip:nth-child(5):hover   { box-shadow: 0 6px 24px rgba(251,191,36,0.35); }
+
+.presenter-chip:nth-child(6) {
+  background: rgba(249,115,22,0.15);
+  border: 1px solid rgba(249,115,22,0.45);
+  color: #fdba74;
+  box-shadow: 0 2px 14px rgba(249,115,22,0.15);
+}
+.presenter-chip:nth-child(6)::before { background: #f97316; box-shadow: 0 0 6px rgba(249,115,22,0.8); }
+.presenter-chip:nth-child(6):hover   { box-shadow: 0 6px 24px rgba(249,115,22,0.35); }
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+/* ── Large desktop — ensure 3-col concepts grid ── */
+@media (min-width: 1025px) {
+  .concepts-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── Tablet (769–1024px) — 2 concept columns ── */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .concepts-grid    { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .pillars-grid     { grid-template-columns: 1fr; }
+  .features-container { grid-template-columns: 1fr; }
+  .history-container { gap: 2.5rem; }
+  .features-diagram { display: none; }
+}
+
+/* ── Mobile (≤768px) — single column everything ── */
+@media (max-width: 768px) {
+  .history-container,
+  .pillars-grid,
+  .features-container { grid-template-columns: 1fr; }
+
+  .concepts-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .history-visual { display: none; }
+
+  .section { padding: 5.5rem 1.25rem 4rem; }
+
+  #side-nav { display: none; }
+
+  .conclusion-card { padding: 2.25rem 1.5rem; }
+
+  /* Code blocks — prevent overflow on small screens */
+  .cpp-code {
+    font-size: .63rem;
+    padding: .9rem 1rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cpp-note  { font-size: .72rem; padding: .65rem 1rem .8rem; }
+  .flip-hint { font-size: .5rem; }
+
+  /* Concept cards: less padding on mobile */
+  .concept-card { padding: 1.75rem 1.5rem; }
+
+  /* Pillar cards */
+  .pillar-card  { padding: 1.75rem 1.75rem; }
+
+  /* Typography scale */
+  .display-title { font-size: clamp(3.5rem, 18vw, 7rem); }
+  .section-title { font-size: clamp(2.4rem, 10vw, 4rem); }
+
+  /* Title block tighter */
+  .title-block { margin-bottom: 2.5rem; }
+
+  /* Features diagram hidden on mobile */
+  .features-diagram { display: none; }
+  .features-container { grid-template-columns: 1fr; }
+
+  /* Equal height flip cards on mobile */
+  .flip-inner { min-height: unset; }
+}
+
+/* ── Very small screens (≤380px) ── */
+@media (max-width: 380px) {
+  .section { padding: 5rem 1rem 3.5rem; }
+  .concept-card { padding: 1.5rem 1.25rem; }
+  .cpp-code { font-size: .6rem; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── LOADER ── -->
+<div id="loader">
+  <div class="loader-logo">OOP</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-label">LOADING OOP UNIVERSE</div>
+</div>
+
+<!-- ── CURSOR ── -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ── PROGRESS BAR ── -->
+<div id="progress-bar"></div>
+
+<!-- ── SIDE NAV ── -->
+<nav id="side-nav" aria-label="Section navigation">
+  <div class="nav-dot active" role="button" aria-label="Go to Introduction" data-section="0" data-label="Intro"></div>
+  <div class="nav-dot" role="button" aria-label="Go to History" data-section="1" data-label="History"></div>
+  <div class="nav-dot" role="button" aria-label="Go to Core Concepts" data-section="2" data-label="Concepts"></div>
+  <div class="nav-dot" role="button" aria-label="Go to Pillars" data-section="3" data-label="Pillars"></div>
+  <div class="nav-dot" role="button" aria-label="Go to Features" data-section="4" data-label="Features"></div>
+  <div class="nav-dot" role="button" aria-label="Go to Conclusion" data-section="5" data-label="Conclusion"></div>
+</nav>
+
+<!-- ── SOUND TOGGLE ── -->
+<button id="sound-btn" title="Toggle sound">🔇</button>
+
+<!-- ── AURORA ORBS ── -->
+<div class="aurora-orb" style="width:600px;height:600px;background:radial-gradient(circle,rgba(93,156,245,0.28) 0%,transparent 70%);top:-10%;left:-10%;animation-duration:18s;"></div>
+<div class="aurora-orb" style="width:500px;height:500px;background:radial-gradient(circle,rgba(167,139,250,0.25) 0%,transparent 70%);top:30%;right:-8%;animation-duration:22s;animation-delay:-7s;"></div>
+<div class="aurora-orb" style="width:450px;height:450px;background:radial-gradient(circle,rgba(244,114,182,0.2) 0%,transparent 70%);bottom:10%;left:15%;animation-duration:26s;animation-delay:-13s;"></div>
+<div class="aurora-orb" style="width:380px;height:380px;background:radial-gradient(circle,rgba(52,211,153,0.18) 0%,transparent 70%);bottom:30%;right:20%;animation-duration:20s;animation-delay:-4s;"></div>
+<div class="aurora-orb" style="width:300px;height:300px;background:radial-gradient(circle,rgba(251,191,36,0.15) 0%,transparent 70%);top:55%;left:40%;animation-duration:30s;animation-delay:-18s;"></div>
+
+<!-- ── BACKGROUND LAYERS ── -->
+<canvas id="particles-canvas"></canvas>
+<div class="bg-layer" id="bg-far"></div>
+<div class="bg-layer" id="bg-mid"></div>
+<div class="bg-layer" id="bg-near"></div>
+<div class="bg-grid"></div>
+
+<!-- ============================================================
+     SECTIONS
+     ============================================================ -->
+
+<!-- SECTION 1: INTRO -->
+<section class="section" id="intro">
+  <span class="section-label">§ 00 — INTRODUCTION</span>
+
+  <div style="position:relative; z-index:5;">
+    <div class="presenters-wrap reveal" style="margin-bottom:2rem; border-top:none; padding-top:0;">
+      <span class="presenters-label">PRESENTED BY</span>
+      <div class="presenters-grid">
+        <span class="presenter-chip">Muhammad Fahad</span>
+        <span class="presenter-chip">Muhammad Shoaib</span>
+        <span class="presenter-chip">Ali Murtaza</span>
+        <span class="presenter-chip">Furqan Jutt</span>
+        <span class="presenter-chip">Muhammad Awais</span>
+      </div>
+    </div>
+
+    <div class="intro-eyebrow reveal">COMPUTER SCIENCE · UNIVERSITY COMMUNITY COLLEGE, GCUF</div>
+
+    <h1 class="display-title reveal" id="intro-title">
+      <span class="gradient-text">Object</span><br>
+      <span style="color:var(--c-text)">Oriented</span><br>
+      <span class="gradient-text">Programming</span>
+    </h1>
+
+    <p class="intro-sub reveal">
+	  OOP is a programming approach that models <em>real-world entities</em> using objects and classes to build software that is clean, reusable, and built to last.
+    </p>
+  </div>
+
+</section>
+
+<!-- SECTION 2: HISTORY -->
+<section class="section" id="history">
+  <span class="section-label">§ 01 — HISTORY</span>
+
+  <div class="history-container">
+    <div>
+      <div class="title-block reveal">
+        <span class="mono">THE STORY SO FAR</span>
+        <h2 class="section-title glow-line" style="margin-top:.6rem;">
+          A Brief<br><span class="gradient-text">History</span>
+        </h2>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot">●</div>
+          <div>
+            <div class="timeline-year">1960s</div>
+            <div class="timeline-desc">Early procedural languages emerge. Programmers explore reusable structures — the seeds of object-based thinking are planted.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">●</div>
+          <div>
+            <div class="timeline-year">1962–63</div>
+            <div class="timeline-desc">Ivan Sutherland's Sketchpad introduces graphical objects with hierarchical relationships — an early vision of classes and instances.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">●</div>
+          <div>
+            <div class="timeline-year">1967</div>
+            <div class="timeline-desc">Simula 67 by Nygaard &amp; Dahl formally introduces classes and objects — the first true OOP language.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">●</div>
+          <div>
+            <div class="timeline-year">1970s</div>
+            <div class="timeline-desc">Alan Kay and Adele Goldberg develop Smalltalk at Xerox PARC — coining "object-oriented" and establishing the paradigm's core philosophy.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">●</div>
+          <div>
+            <div class="timeline-year">1986</div>
+            <div class="timeline-desc">ACM launches OOPSLA, giving OOP a formal academic platform. The paradigm gains mainstream momentum across industry and research.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">●</div>
+          <div>
+            <div class="timeline-year">Today</div>
+            <div class="timeline-desc">OOP powers the modern world — embedded in Java, Python, C++, JavaScript, and Swift, and foundational to virtually every major software system.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-visual reveal">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="glass code-card">
+        <span class="cm">// Simula 67 — 1967</span><br>
+        <span class="kw">Class</span> <span class="cls">Vehicle</span>(<span class="cls">speed</span>);<br>
+        &nbsp;&nbsp;<span class="kw">Integer</span> speed;<br>
+        <br>
+        <span class="cm">// C++ — 1985</span><br>
+        <span class="kw">class</span> <span class="cls">Vehicle</span> {<br>
+        &nbsp;&nbsp;<span class="kw">int</span> speed;<br>
+        &nbsp;&nbsp;<span class="kw">void</span> accelerate();<br>
+        };<br>
+        <br>
+        <span class="cm">// Python — 1991</span><br>
+        <span class="kw">class</span> <span class="cls">Vehicle</span>:<br>
+        &nbsp;&nbsp;<span class="kw">def</span> __init__(self):<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;self.speed = <span class="str">0</span><br>
+        <br>
+        <span class="cm">// The idea: same. Always.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: CORE CONCEPTS -->
+<section class="section" id="core-concepts">
+  <span class="section-label">§ 02 — CORE CONCEPTS</span>
+
+  <div style="max-width:var(--container); width:100%;">
+    <div class="title-block reveal" style="text-align:center;">
+      <span class="mono">BUILDING BLOCKS</span>
+      <h2 class="section-title" style="margin-top:.6rem;">
+        Core <span class="gradient-text">Concepts</span>
+      </h2>
+    </div>
+
+    <div class="concepts-grid">
+
+      <!-- 01 CLASS -->
+      <div class="glass concept-card reveal">
+        <span class="concept-num">01</span>
+        <span class="concept-icon">📦</span>
+        <div class="concept-title">Class</div>
+        <div class="concept-desc">A blueprint or template defining the structure and behaviour of objects. Like a cookie-cutter — the class is the cutter, the objects are the cookies.</div>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <!-- FRONT: C++ -->
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">class.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-cm">// A class is a blueprint</span>
+<span class="t-kw">class</span> <span class="t-cls">Car</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">string</span> brand<span class="t-op">;</span>
+  <span class="t-type">int</span>    speed<span class="t-op">;</span>
+<span class="t-op">};</span></div>
+              <div class="cpp-note"><strong>Car</strong> is the class — it defines what every car will <em>have</em> (brand, speed), but creates nothing yet.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <!-- BACK: Python -->
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">class.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-cm"># A class is a blueprint</span>
+<span class="py-kw">class</span> <span class="py-cls">Car</span><span class="py-op">:</span>
+    <span class="py-kw">def</span> <span class="py-fn">__init__</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>brand <span class="py-op">=</span> <span class="py-str">""</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>speed <span class="py-op">=</span> <span class="py-num">0</span></div>
+              <div class="cpp-note"><strong>Car</strong> is the class — <em>__init__</em> sets instance variables so each Car object has its own brand and speed.</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 OBJECT -->
+      <div class="glass concept-card reveal">
+        <span class="concept-num">02</span>
+        <span class="concept-icon">⚙️</span>
+        <div class="concept-title">Object</div>
+        <div class="concept-desc">An instance of a class. Objects hold state (attributes) and expose behaviour (methods), and are the runtime entities that interact with each other.</div>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">object.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-cm">// Object = instance of a class</span>
+<span class="t-cls">Car</span> myCar<span class="t-op">;</span>
+myCar<span class="t-op">.</span>brand <span class="t-op">=</span> <span class="t-str">"Toyota"</span><span class="t-op">;</span>
+myCar<span class="t-op">.</span>speed <span class="t-op">=</span> <span class="t-num">120</span><span class="t-op">;</span>
+
+<span class="t-cm">// myCar is the real thing!</span></div>
+              <div class="cpp-note"><strong>myCar</strong> is an object — a live copy of the <em>Car</em> class with its own data stored in memory.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">object.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-cm"># Object = instance of a class</span>
+my_car <span class="py-op">=</span> <span class="py-cls">Car</span><span class="py-op">()</span>
+my_car<span class="py-op">.</span>brand <span class="py-op">=</span> <span class="py-str">"Toyota"</span>
+my_car<span class="py-op">.</span>speed <span class="py-op">=</span> <span class="py-num">120</span>
+
+<span class="py-cm"># my_car is the real thing!</span></div>
+              <div class="cpp-note"><strong>my_car</strong> is the Python object — created by calling the class like a function. Same concept, no semicolons!</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 METHOD -->
+      <div class="glass concept-card reveal">
+        <span class="concept-num">03</span>
+        <span class="concept-icon">🔗</span>
+        <div class="concept-title">Method</div>
+        <div class="concept-desc">A function defined inside a class that operates on the object's data. Methods define what an object <em>can do</em> in the system.</div>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">method.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-kw">class</span> <span class="t-cls">Car</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">int</span> speed <span class="t-op">=</span> <span class="t-num">0</span><span class="t-op">;</span>
+
+  <span class="t-cm">// This is a method</span>
+  <span class="t-type">void</span> <span class="t-fn">accelerate</span><span class="t-op">() {</span>
+    speed <span class="t-op">+=</span> <span class="t-num">10</span><span class="t-op">;</span>
+  <span class="t-op">}</span>
+<span class="t-op">};</span></div>
+              <div class="cpp-note"><strong>accelerate()</strong> is a method — it's a behaviour the object <em>knows how to do</em> to itself.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">method.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-kw">class</span> <span class="py-cls">Car</span><span class="py-op">:</span>
+    speed <span class="py-op">=</span> <span class="py-num">0</span>
+
+    <span class="py-cm"># This is a method</span>
+    <span class="py-kw">def</span> <span class="py-fn">accelerate</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>speed <span class="py-op">+=</span> <span class="py-num">10</span></div>
+              <div class="cpp-note"><strong>self</strong> is Python's way of referring to the object itself — every method gets it as its first parameter automatically.</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 ATTRIBUTE -->
+      <div class="glass concept-card reveal">
+        <span class="concept-num">04</span>
+        <span class="concept-icon">🧬</span>
+        <div class="concept-title">Attribute</div>
+        <div class="concept-desc">A variable stored inside an object that defines its state. Attributes describe <em>what an object is</em> — its properties and characteristics.</div>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">attribute.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-kw">class</span> <span class="t-cls">Car</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-cm">// Attributes = properties</span>
+  <span class="t-type">string</span> brand<span class="t-op">;</span>
+  <span class="t-type">string</span> color<span class="t-op">;</span>
+  <span class="t-type">int</span>    year<span class="t-op">;</span>
+  <span class="t-type">int</span>    speed<span class="t-op">;</span>
+<span class="t-op">};</span></div>
+              <div class="cpp-note">Each variable inside the class is an <strong>attribute</strong> — they store the object's personal data.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">attribute.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-kw">class</span> <span class="py-cls">Car</span><span class="py-op">:</span>
+    <span class="py-cm"># Attributes = properties</span>
+    <span class="py-kw">def</span> <span class="py-fn">__init__</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>brand <span class="py-op">=</span> <span class="py-str">""</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>color <span class="py-op">=</span> <span class="py-str">""</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>year  <span class="py-op">=</span> <span class="py-num">0</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>speed <span class="py-op">=</span> <span class="py-num">0</span></div>
+              <div class="cpp-note">Python instance attributes go inside <strong>__init__</strong> using <em>self</em> — each object gets its own separate copy of these values.</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 CONSTRUCTOR -->
+      <div class="glass concept-card reveal">
+        <span class="concept-num">05</span>
+        <span class="concept-icon">🏗️</span>
+        <div class="concept-title">Constructor</div>
+        <div class="concept-desc">A special method invoked when an object is created, used to initialise its state. In Python: <code>__init__</code>, in Java: a method matching the class name.</div>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">constructor.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-kw">class</span> <span class="t-cls">Car</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">string</span> brand<span class="t-op">;</span>
+
+  <span class="t-cm">// Constructor — same name as class</span>
+  <span class="t-cls">Car</span><span class="t-op">(</span><span class="t-type">string</span> b<span class="t-op">) {</span>
+    brand <span class="t-op">=</span> b<span class="t-op">;</span>
+  <span class="t-op">}</span>
+<span class="t-op">};</span>
+
+<span class="t-cls">Car</span> c<span class="t-op">(</span><span class="t-str">"Honda"</span><span class="t-op">);</span></div>
+              <div class="cpp-note">The <strong>constructor</strong> runs automatically the moment you create an object — perfect for setting it up.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">constructor.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-kw">class</span> <span class="py-cls">Car</span><span class="py-op">:</span>
+    <span class="py-cm"># __init__ IS the constructor</span>
+    <span class="py-kw">def</span> <span class="py-fn">__init__</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">,</span> brand<span class="py-op">):</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>brand <span class="py-op">=</span> brand
+
+c <span class="py-op">=</span> <span class="py-cls">Car</span><span class="py-op">(</span><span class="py-str">"Honda"</span><span class="py-op">)</span></div>
+              <div class="cpp-note">Python uses <strong>__init__</strong> as the constructor — the double underscores signal it's a special built-in method.</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 MESSAGE PASSING -->
+      <div class="glass concept-card reveal">
+        <span class="concept-num">06</span>
+        <span class="concept-icon">🔁</span>
+        <div class="concept-title">Message Passing</div>
+        <div class="concept-desc">Objects communicate by sending messages (calling methods). This loose coupling is what makes OOP systems modular and testable.</div>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">messages.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-cls">Car</span> myCar<span class="t-op">(</span><span class="t-str">"BMW"</span><span class="t-op">);</span>
+
+<span class="t-cm">// "Messages" = method calls</span>
+myCar<span class="t-op">.</span><span class="t-fn">accelerate</span><span class="t-op">();</span>
+myCar<span class="t-op">.</span><span class="t-fn">honk</span><span class="t-op">();</span>
+myCar<span class="t-op">.</span><span class="t-fn">brake</span><span class="t-op">();</span></div>
+              <div class="cpp-note">Calling <strong>myCar.accelerate()</strong> is "sending a message" — you tell the object what to do, not how to do it.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">messages.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code">my_car <span class="py-op">=</span> <span class="py-cls">Car</span><span class="py-op">(</span><span class="py-str">"BMW"</span><span class="py-op">)</span>
+
+<span class="py-cm"># "Messages" = method calls</span>
+my_car<span class="py-op">.</span><span class="py-fn">accelerate</span><span class="py-op">()</span>
+my_car<span class="py-op">.</span><span class="py-fn">honk</span><span class="py-op">()</span>
+my_car<span class="py-op">.</span><span class="py-fn">brake</span><span class="py-op">()</span></div>
+              <div class="cpp-note">Python message passing looks almost identical — the dot notation is universal. Only the <em>semicolons</em> are gone!</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: PILLARS -->
+<section class="section" id="pillars">
+  <span class="section-label">§ 03 — PILLARS</span>
+
+  <div class="pillars-wrap">
+    <div class="title-block reveal" style="text-align:center;">
+      <span class="mono">THE FOUR FOUNDATIONS</span>
+      <h2 class="section-title" style="margin-top:.6rem;">
+        Pillars of <span class="gradient-text">OOP</span>
+      </h2>
+    </div>
+
+    <div class="pillars-grid">
+      <div class="glass pillar-card reveal">
+        <div class="pillar-accent"></div>
+        <div class="pillar-name">Encapsulation</div>
+        <p class="pillar-desc">Encapsulation is the process of combining data and functions into a single unit (class) and restricting direct access to the data.</p>
+        <span class="pillar-tag">private</span>
+        <span class="pillar-tag">getter/setter</span>
+        <span class="pillar-tag">data hiding</span>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">encapsulation.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-kw">class</span> <span class="t-cls">BankAccount</span> <span class="t-op">{</span>
+<span class="t-acc">private</span><span class="t-op">:</span>
+  <span class="t-type">double</span> balance<span class="t-op">;</span>  <span class="t-cm">// hidden!</span>
+
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">void</span> <span class="t-fn">deposit</span><span class="t-op">(</span><span class="t-type">double</span> amt<span class="t-op">) {</span>
+    <span class="t-kw">if</span> <span class="t-op">(</span>amt <span class="t-op">&gt;</span> <span class="t-num">0</span><span class="t-op">)</span> balance <span class="t-op">+=</span> amt<span class="t-op">;</span>
+  <span class="t-op">}</span>
+  <span class="t-type">double</span> <span class="t-fn">getBalance</span><span class="t-op">() {</span>
+    <span class="t-kw">return</span> balance<span class="t-op">;</span>
+  <span class="t-op">}</span>
+<span class="t-op">};</span></div>
+              <div class="cpp-note"><strong>balance</strong> is private — no one can touch it directly. Only the safe <em>deposit()</em> and <em>getBalance()</em> methods are exposed.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">encapsulation.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-kw">class</span> <span class="py-cls">BankAccount</span><span class="py-op">:</span>
+    <span class="py-kw">def</span> <span class="py-fn">__init__</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">self</span><span class="py-op">.</span>__balance <span class="py-op">=</span> <span class="py-num">0</span>  <span class="py-cm"># hidden!</span>
+
+    <span class="py-kw">def</span> <span class="py-fn">deposit</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">,</span> amt<span class="py-op">):</span>
+        <span class="py-kw">if</span> amt <span class="py-op">&gt;</span> <span class="py-num">0</span><span class="py-op">:</span>
+            <span class="py-bi">self</span><span class="py-op">.</span>__balance <span class="py-op">+=</span> amt
+
+    <span class="py-kw">def</span> <span class="py-fn">get_balance</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-kw">return</span> <span class="py-bi">self</span><span class="py-op">.</span>__balance</div>
+              <div class="cpp-note">Python uses <strong>double underscore</strong> (__balance) to make attributes private — a convention called "name mangling".</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glass pillar-card reveal">
+        <div class="pillar-accent"></div>
+        <div class="pillar-name">Abstraction</div>
+        <p class="pillar-desc">Abstraction is the process of hiding unnecessary details and showing only essential information to the user.</p>
+        <span class="pillar-tag">interface</span>
+        <span class="pillar-tag">abstract class</span>
+        <span class="pillar-tag">separation</span>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">abstraction.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-cm">// Abstract class = contract only</span>
+<span class="t-kw">class</span> <span class="t-cls">Shape</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-cm">// pure virtual — no body here</span>
+  <span class="t-kw">virtual</span> <span class="t-type">double</span> <span class="t-fn">area</span><span class="t-op">() =</span> <span class="t-num">0</span><span class="t-op">;</span>
+<span class="t-op">};</span>
+
+<span class="t-kw">class</span> <span class="t-cls">Circle</span> <span class="t-op">:</span> <span class="t-kw">public</span> <span class="t-cls">Shape</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">double</span> <span class="t-fn">area</span><span class="t-op">()</span> <span class="t-op">{</span>
+    <span class="t-kw">return</span> <span class="t-num">3.14</span> <span class="t-op">*</span> r <span class="t-op">*</span> r<span class="t-op">;</span>
+  <span class="t-op">}</span>
+<span class="t-op">};</span></div>
+              <div class="cpp-note"><strong>Shape</strong> defines <em>what</em> every shape must do. <em>Circle</em> decides <em>how</em>. Users only see <code>area()</code> — the details stay hidden.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">abstraction.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-kw">from</span> abc <span class="py-kw">import</span> ABC<span class="py-op">,</span> abstractmethod
+
+<span class="py-kw">class</span> <span class="py-cls">Shape</span><span class="py-op">(</span>ABC<span class="py-op">):</span>
+    <span class="py-dec">@abstractmethod</span>
+    <span class="py-kw">def</span> <span class="py-fn">area</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-kw">pass</span>  <span class="py-cm"># no body here</span>
+
+<span class="py-kw">class</span> <span class="py-cls">Circle</span><span class="py-op">(</span><span class="py-cls">Shape</span><span class="py-op">):</span>
+    <span class="py-kw">def</span> <span class="py-fn">area</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-kw">return</span> <span class="py-num">3.14</span> <span class="py-op">*</span> <span class="py-bi">self</span><span class="py-op">.</span>r <span class="py-op">*</span> <span class="py-bi">self</span><span class="py-op">.</span>r</div>
+              <div class="cpp-note">Python uses <strong>ABC</strong> and <strong>@abstractmethod</strong> — the decorator forces every subclass to implement <em>area()</em>.</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glass pillar-card reveal">
+        <div class="pillar-accent"></div>
+        <div class="pillar-name">Inheritance</div>
+        <p class="pillar-desc">A mechanism where a child class derives properties and behaviour from a parent class, enabling code reuse and establishing natural hierarchical relationships.</p>
+        <span class="pillar-tag">extends</span>
+        <span class="pillar-tag">super()</span>
+        <span class="pillar-tag">is-a relation</span>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">inheritance.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-kw">class</span> <span class="t-cls">Animal</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">void</span> <span class="t-fn">eat</span><span class="t-op">() {</span>
+    cout <span class="t-op">&lt;&lt;</span> <span class="t-str">"Eating..."</span><span class="t-op">;</span>
+  <span class="t-op">}</span>
+<span class="t-op">};</span>
+
+<span class="t-cm">// Dog IS-A Animal</span>
+<span class="t-kw">class</span> <span class="t-cls">Dog</span> <span class="t-op">:</span> <span class="t-kw">public</span> <span class="t-cls">Animal</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">void</span> <span class="t-fn">bark</span><span class="t-op">() {</span>
+    cout <span class="t-op">&lt;&lt;</span> <span class="t-str">"Woof!"</span><span class="t-op">;</span>
+  <span class="t-op">}</span>
+<span class="t-op">};</span>
+
+<span class="t-cls">Dog</span> d<span class="t-op">;</span>
+d<span class="t-op">.</span><span class="t-fn">eat</span><span class="t-op">();</span>  <span class="t-cm">// inherited!</span>
+d<span class="t-op">.</span><span class="t-fn">bark</span><span class="t-op">();</span></div>
+              <div class="cpp-note"><strong>Dog</strong> gets <em>eat()</em> for free from Animal — that's inheritance. Write once, reuse everywhere.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">inheritance.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-kw">class</span> <span class="py-cls">Animal</span><span class="py-op">:</span>
+    <span class="py-kw">def</span> <span class="py-fn">eat</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">print</span><span class="py-op">(</span><span class="py-str">"Eating..."</span><span class="py-op">)</span>
+
+<span class="py-cm"># Dog IS-A Animal</span>
+<span class="py-kw">class</span> <span class="py-cls">Dog</span><span class="py-op">(</span><span class="py-cls">Animal</span><span class="py-op">):</span>
+    <span class="py-kw">def</span> <span class="py-fn">bark</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">print</span><span class="py-op">(</span><span class="py-str">"Woof!"</span><span class="py-op">)</span>
+
+d <span class="py-op">=</span> <span class="py-cls">Dog</span><span class="py-op">()</span>
+d<span class="py-op">.</span><span class="py-fn">eat</span><span class="py-op">()</span>   <span class="py-cm"># inherited!</span>
+d<span class="py-op">.</span><span class="py-fn">bark</span><span class="py-op">()</span></div>
+              <div class="cpp-note">Python inherits by putting the parent in <strong>parentheses</strong> — no "public" keyword needed. Clean and simple.</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glass pillar-card reveal">
+        <div class="pillar-accent"></div>
+        <div class="pillar-name">Polymorphism</div>
+        <p class="pillar-desc">Polymorphism is the ability of one function or method to perform different tasks depending on the object or situation.</p>
+        <span class="pillar-tag">overriding</span>
+        <span class="pillar-tag">overloading</span>
+        <span class="pillar-tag">duck typing</span>
+        <div class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-front cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">polymorphism.cpp</span>
+                <span class="cpp-badge">C++</span>
+              </div>
+              <div class="cpp-code"><span class="t-kw">class</span> <span class="t-cls">Animal</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-kw">virtual</span> <span class="t-type">void</span> <span class="t-fn">speak</span><span class="t-op">() {</span>
+    cout <span class="t-op">&lt;&lt;</span> <span class="t-str">"..."</span><span class="t-op">;</span>
+  <span class="t-op">}</span>
+<span class="t-op">};</span>
+<span class="t-kw">class</span> <span class="t-cls">Dog</span> <span class="t-op">:</span> <span class="t-kw">public</span> <span class="t-cls">Animal</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">void</span> <span class="t-fn">speak</span><span class="t-op">()</span> <span class="t-op">{</span> cout <span class="t-op">&lt;&lt;</span> <span class="t-str">"Woof"</span><span class="t-op">; }</span>
+<span class="t-op">};</span>
+<span class="t-kw">class</span> <span class="t-cls">Cat</span> <span class="t-op">:</span> <span class="t-kw">public</span> <span class="t-cls">Animal</span> <span class="t-op">{</span>
+<span class="t-acc">public</span><span class="t-op">:</span>
+  <span class="t-type">void</span> <span class="t-fn">speak</span><span class="t-op">()</span> <span class="t-op">{</span> cout <span class="t-op">&lt;&lt;</span> <span class="t-str">"Meow"</span><span class="t-op">; }</span>
+<span class="t-op">};</span>
+
+<span class="t-cls">Animal</span><span class="t-op">*</span> a <span class="t-op">=</span> <span class="t-kw">new</span> <span class="t-cls">Dog</span><span class="t-op">();</span>
+a<span class="t-op">-&gt;</span><span class="t-fn">speak</span><span class="t-op">();</span>  <span class="t-cm">// "Woof" 🐶</span></div>
+              <div class="cpp-note">Same <strong>speak()</strong> call — different result depending on the actual object. One interface, many behaviours.</div>
+              <div class="flip-hint"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>TAP TO SEE PYTHON</div>
+            </div>
+            <div class="flip-back cpp-example">
+              <div class="cpp-example-header">
+                <div class="cpp-dot cpp-dot-r"></div>
+                <div class="cpp-dot cpp-dot-y"></div>
+                <div class="cpp-dot cpp-dot-g"></div>
+                <span class="cpp-filename">polymorphism.py</span>
+                <span class="py-badge">Python</span>
+              </div>
+              <div class="cpp-code"><span class="py-kw">class</span> <span class="py-cls">Animal</span><span class="py-op">:</span>
+    <span class="py-kw">def</span> <span class="py-fn">speak</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">print</span><span class="py-op">(</span><span class="py-str">"..."</span><span class="py-op">)</span>
+
+<span class="py-kw">class</span> <span class="py-cls">Dog</span><span class="py-op">(</span><span class="py-cls">Animal</span><span class="py-op">):</span>
+    <span class="py-kw">def</span> <span class="py-fn">speak</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">print</span><span class="py-op">(</span><span class="py-str">"Woof"</span><span class="py-op">)</span>
+
+<span class="py-kw">class</span> <span class="py-cls">Cat</span><span class="py-op">(</span><span class="py-cls">Animal</span><span class="py-op">):</span>
+    <span class="py-kw">def</span> <span class="py-fn">speak</span><span class="py-op">(</span><span class="py-bi">self</span><span class="py-op">):</span>
+        <span class="py-bi">print</span><span class="py-op">(</span><span class="py-str">"Meow"</span><span class="py-op">)</span>
+
+a <span class="py-op">=</span> <span class="py-cls">Dog</span><span class="py-op">()</span>
+a<span class="py-op">.</span><span class="py-fn">speak</span><span class="py-op">()</span>  <span class="py-cm"># "Woof" 🐶</span></div>
+              <div class="cpp-note">Python duck typing makes polymorphism natural — no <strong>virtual</strong> keyword needed. Any object with <em>speak()</em> works.</div>
+              <div class="flip-back-label"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,212,59,0.55)" stroke-width="2" stroke-linecap="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>TAP TO FLIP BACK</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: FEATURES -->
+<section class="section" id="features">
+  <span class="section-label">§ 04 — FEATURES</span>
+
+  <div class="features-container">
+    <div>
+      <div class="title-block reveal">
+        <span class="mono">WHY IT MATTERS</span>
+        <h2 class="section-title" style="margin-top:.6rem;">
+          Key <span class="gradient-text">Features</span>
+        </h2>
+      </div>
+
+      <div class="features-list">
+        <div class="feature-row reveal">
+          <div class="feature-icon-wrap">🧩</div>
+          <div>
+            <div class="feature-title">Modularity</div>
+            <div class="feature-desc">Code is organised into self-contained classes, making it easier to develop, test, and maintain large codebases.</div>
+          </div>
+        </div>
+        <div class="feature-row reveal">
+          <div class="feature-icon-wrap">♻️</div>
+          <div>
+            <div class="feature-title">Reusability</div>
+            <div class="feature-desc">Inheritance and composition allow code written once to be reused across different parts of an application.</div>
+          </div>
+        </div>
+        <div class="feature-row reveal">
+          <div class="feature-icon-wrap">🔧</div>
+          <div>
+            <div class="feature-title">Maintainability</div>
+            <div class="feature-desc">Encapsulation means changes to a class's internals don't break code that depends on its public interface.</div>
+          </div>
+        </div>
+        <div class="feature-row reveal">
+          <div class="feature-icon-wrap">📐</div>
+          <div>
+            <div class="feature-title">Scalability</div>
+            <div class="feature-desc">OOP architectures scale naturally — adding new features means adding new classes, not rewriting existing code.</div>
+          </div>
+        </div>
+        <div class="feature-row reveal">
+          <div class="feature-icon-wrap">🧪</div>
+          <div>
+            <div class="feature-title">Testability</div>
+            <div class="feature-desc">Isolated objects with clear contracts are easy to unit test — a cornerstone of modern software quality.</div>
+          </div>
+        </div>
+        <div class="feature-row reveal">
+          <div class="feature-icon-wrap">🔒</div>
+          <div>
+            <div class="feature-title">Encapsulation</div>
+            <div class="feature-desc">Data and methods are bundled inside classes with controlled access, protecting internal state from unintended modification.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features-diagram reveal">
+      <div class="diagram-ring ring-outer">
+        <div class="ring-badge" style="top:6%; left:50%; transform:translateX(-50%);">Modularity</div>
+        <div class="ring-badge" style="bottom:6%; left:50%; transform:translateX(-50%);">Scalability</div>
+        <div class="ring-badge" style="left:2%; top:50%; transform:translateY(-50%);">Reuse</div>
+        <div class="ring-badge" style="right:2%; top:50%; transform:translateY(-50%);">Encapsulation</div>
+      </div>
+      <div class="diagram-ring ring-mid">
+        <div class="ring-badge" style="top:4%; left:50%; transform:translateX(-50%);">Pillars</div>
+        <div class="ring-badge" style="bottom:4%; left:50%; transform:translateX(-50%);">Design</div>
+      </div>
+      <div class="diagram-ring ring-core">
+        <div class="core-label">OOP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: CONCLUSION -->
+<section class="section" id="conclusion">
+  <span class="section-label">§ 05 — CONCLUSION</span>
+
+  <div class="glass conclusion-card reveal">
+    <span class="mono">THE TAKEAWAY</span>
+    <h2 class="section-title" style="margin-top:.8rem; margin-bottom:0;">
+      Think in <span class="gradient-text">Objects</span>
+    </h2>
+    <p class="conclusion-tagline">
+      Object-Oriented Programming is more than a technique — it's a
+      <strong>way of thinking</strong>. By modelling the world as interacting
+      objects with clear responsibilities, OOP enables engineers to build
+      software that is robust, flexible, and built to last.
+    </p>
+    <p class="conclusion-tagline" style="margin-top:1rem;">
+      From Simula in 1967 to every major framework today, the paradigm
+      has proven its enduring worth. Master it, and you'll think the way
+      modern software thinks.
+    </p>
+    <button class="btn-primary" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      ↑ Back to Start
+    </button>
+  </div>
+</section>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ──────────────────────────────────────────
+   REGISTER GSAP PLUGINS
+   ────────────────────────────────────────── */
+gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+/* ──────────────────────────────────────────
+   AURORA ORB FADE-IN
+   ────────────────────────────────────────── */
+document.querySelectorAll('.aurora-orb').forEach((orb, i) => {
+  gsap.to(orb, { opacity: 1, duration: 2.5, delay: i * 0.4, ease: 'power2.out' });
+});
+
+/* ──────────────────────────────────────────
+   OOP SYMBOL CONSTELLATION
+   ────────────────────────────────────────── */
+(function () {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+
+  const SYMBOLS = ['{}','()','=> ','[]','::','new','class','obj','.fn','this','++','&&','//','/*'];
+  const COLORS  = [
+    'rgba(93,156,245,',
+    'rgba(167,139,250,',
+    'rgba(244,114,182,',
+    'rgba(52,211,153,',
+    'rgba(251,191,36,',
+    'rgba(249,115,22,',
+  ];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Symbol {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x     = Math.random() * W;
+      this.y     = init ? Math.random() * H : H + 30;
+      this.vy    = -(Math.random() * 0.22 + 0.06);
+      this.vx    = (Math.random() - 0.5) * 0.1;
+      this.alpha = Math.random() * 0.28 + 0.07;
+      this.size  = Math.random() * 9 + 8;
+      this.sym   = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+      this.col   = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.rot   = (Math.random() - 0.5) * 0.4;
+      this.angle = 0;
+      this.pulse = Math.random() * Math.PI * 2;
+    }
+    update() {
+      this.y += this.vy; this.x += this.vx;
+      this.angle += this.rot * 0.012;
+      this.pulse += 0.018;
+      this.currentAlpha = this.alpha * (1 + Math.sin(this.pulse) * 0.15);
+      if (this.y < -40) this.reset(false);
+    }
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angle);
+      ctx.font = `${this.size}px 'DM Mono', monospace`;
+      ctx.fillStyle = `${this.col}${this.currentAlpha})`;
+      ctx.textAlign = 'center';
+      ctx.fillText(this.sym, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  class Node {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x   = Math.random() * W;
+      this.y   = init ? Math.random() * H : Math.random() * H;
+      this.r   = Math.random() * 2.2 + 0.8;
+      this.vx  = (Math.random() - 0.5) * 0.14;
+      this.vy  = (Math.random() - 0.5) * 0.14;
+      this.col = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.a   = Math.random() * 0.45 + 0.15;
+      this.pulse = Math.random() * Math.PI * 2;
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      this.pulse += 0.025;
+      if (this.x < 0 || this.x > W) this.vx *= -1;
+      if (this.y < 0 || this.y > H) this.vy *= -1;
+    }
+    draw() {
+      const a = this.a * (0.85 + Math.sin(this.pulse) * 0.15);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `${this.col}${a})`;
+      ctx.shadowBlur  = 8;
+      ctx.shadowColor = `${this.col}0.5)`;
+      ctx.fill();
+      ctx.shadowBlur  = 0;
+    }
+  }
+
+  const symbols = Array.from({ length: 55 }, () => new Symbol());
+  const nodes   = Array.from({ length: 70 }, () => new Node());
+  const CONNECT = 110;
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < CONNECT) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = `rgba(147,120,250,${(1 - d/CONNECT) * 0.12})`;
+          ctx.lineWidth   = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n  => { n.update(); n.draw(); });
+    symbols.forEach(s => { s.update(); s.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ──────────────────────────────────────────
+   CUSTOM CURSOR
+   ────────────────────────────────────────── */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+(function cursorLoop() {
+  dot.style.left  = mx + 'px';
+  dot.style.top   = my + 'px';
+  // ring lags behind
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(cursorLoop);
+})();
+
+/* ──────────────────────────────────────────
+   MOUSE PARALLAX ON BACKGROUND LAYERS
+   ────────────────────────────────────────── */
+const bgFar  = document.getElementById('bg-far');
+const bgMid  = document.getElementById('bg-mid');
+const bgNear = document.getElementById('bg-near');
+
+document.addEventListener('mousemove', e => {
+  const cx = (e.clientX / window.innerWidth  - .5) * 2;
+  const cy = (e.clientY / window.innerHeight - .5) * 2;
+  gsap.to(bgFar,  { x: cx * 12, y: cy * 8,  duration: 2, ease: 'power2.out' });
+  gsap.to(bgMid,  { x: cx * 24, y: cy * 16, duration: 1.8, ease: 'power2.out' });
+  gsap.to(bgNear, { x: cx * 36, y: cy * 24, duration: 1.6, ease: 'power2.out' });
+});
+
+/* ──────────────────────────────────────────
+   LOADING SCREEN
+   ────────────────────────────────────────── */
+const loader = document.getElementById('loader');
+const loaderLogo = loader.querySelector('.loader-logo');
+const loaderBar  = loader.querySelector('.loader-bar');
+const loaderLbl  = loader.querySelector('.loader-label');
+
+gsap.timeline()
+  .to(loaderLogo, { opacity: 1, duration: .8, ease: 'power2.out' })
+  .to(loaderBar,  { width: '100%', duration: 1.6, ease: 'power1.inOut' }, '-=.2')
+  .to(loaderLbl,  { opacity: 0, duration: .3 }, '-=.4')
+  .to(loader, {
+    yPercent: -100,
+    duration: .9,
+    ease: 'power3.inOut',
+    onComplete: () => { loader.style.display = 'none'; initScrollAnimations(); }
+  });
+
+/* ──────────────────────────────────────────
+   SCROLL PROGRESS BAR
+   ────────────────────────────────────────── */
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+});
+
+/* ──────────────────────────────────────────
+   SIDE NAV DOTS
+   ────────────────────────────────────────── */
+const sections = document.querySelectorAll('.section');
+const dots     = document.querySelectorAll('.nav-dot');
+
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    const idx = +dot.dataset.section;
+    sections[idx].scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+function updateActiveDot() {
+  const mid = window.scrollY + window.innerHeight / 2;
+  sections.forEach((sec, i) => {
+    const top = sec.offsetTop;
+    const bot = top + sec.offsetHeight;
+    dots[i].classList.toggle('active', mid >= top && mid < bot);
+  });
+}
+window.addEventListener('scroll', updateActiveDot);
+
+/* ──────────────────────────────────────────
+   MAIN SCROLL ANIMATIONS (runs after loader)
+   ────────────────────────────────────────── */
+function initScrollAnimations() {
+
+  /* — Code example blocks — */
+  gsap.utils.toArray('.cpp-example').forEach((box, i) => {
+    gsap.fromTo(box,
+      { opacity: 0, y: 24, scale: .97 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        duration: .7, ease: 'power2.out', delay: i * .04,
+        scrollTrigger: { trigger: box, start: 'top 92%', toggleActions: 'play none none none' }
+      }
+    );
+  });
+
+  /* — Generic .reveal elements — */
+  gsap.utils.toArray('.reveal').forEach(el => {
+    gsap.fromTo(el,
+      { opacity: 0, y: 48, scale: .97, filter: 'blur(6px)' },
+      {
+        opacity: 1, y: 0, scale: 1, filter: 'blur(0px)',
+        duration: .9, ease: 'power3.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  /* — Timeline items stagger — */
+  gsap.utils.toArray('.timeline-item').forEach((item, i) => {
+    gsap.fromTo(item,
+      { opacity: 0, x: -30 },
+      {
+        opacity: 1, x: 0,
+        duration: .7, ease: 'power2.out', delay: i * .12,
+        scrollTrigger: { trigger: item, start: 'top 90%', toggleActions: 'play none none none' }
+      }
+    );
+  });
+
+  /* — Concept cards stagger — */
+  gsap.utils.toArray('.concept-card').forEach((card, i) => {
+    gsap.fromTo(card,
+      { opacity: 0, y: 40, scale: .95 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        duration: .7, ease: 'power2.out', delay: i * .08,
+        scrollTrigger: { trigger: card, start: 'top 90%', toggleActions: 'play none none none' }
+      }
+    );
+  });
+
+  /* — Pillar cards — */
+  gsap.utils.toArray('.pillar-card').forEach((card, i) => {
+    gsap.fromTo(card,
+      { opacity: 0, y: 40, rotateX: 6 },
+      {
+        opacity: 1, y: 0, rotateX: 0,
+        duration: .8, ease: 'power3.out', delay: i * .1,
+        scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }
+      }
+    );
+  });
+
+  /* — Feature rows — */
+  gsap.utils.toArray('.feature-row').forEach((row, i) => {
+    gsap.fromTo(row,
+      { opacity: 0, x: -24 },
+      {
+        opacity: 1, x: 0,
+        duration: .65, ease: 'power2.out', delay: i * .1,
+        scrollTrigger: { trigger: row, start: 'top 90%', toggleActions: 'play none none none' }
+      }
+    );
+  });
+
+  /* — Background subtle zoom on scroll — */
+  gsap.to('#bg-far', {
+    scale: 1.08,
+    ease: 'none',
+    scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 1.5 }
+  });
+
+  /* — Intro title word reveal — */
+  gsap.fromTo('#intro-title',
+    { opacity: 0, y: 60 },
+    { opacity: 1, y: 0, duration: 1.2, ease: 'power4.out', delay: .3 }
+  );
+}
+
+/* ──────────────────────────────────────────
+   SOUND TOGGLE (subtle click sound via Web Audio)
+   ────────────────────────────────────────── */
+let soundOn = false;
+let audioCtx = null;
+const soundBtn = document.getElementById('sound-btn');
+
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  soundBtn.classList.toggle('active', soundOn);
+  if (soundOn && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+});
+
+function playClick() {
+  if (!soundOn || !audioCtx) return;
+  const osc  = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + .08);
+  gain.gain.setValueAtTime(.06, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .1);
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + .1);
+}
+
+let lastScrollY = 0;
+window.addEventListener('scroll', () => {
+  const diff = Math.abs(window.scrollY - lastScrollY);
+  if (diff > 80) { playClick(); lastScrollY = window.scrollY; }
+});
+
+document.querySelectorAll('button, .nav-dot').forEach(el => {
+  el.addEventListener('click', playClick);
+});
+
+/* ──────────────────────────────────────────
+   3D FLIP CARDS — tap/click to toggle
+   Grid-stack layout means no height JS needed.
+   Both faces are always full-height in the DOM;
+   the taller one naturally sets the container.
+   ────────────────────────────────────────── */
+document.querySelectorAll('.flip-wrap').forEach(wrap => {
+  wrap.addEventListener('click', () => {
+    wrap.classList.toggle('flipped');
+    wrap.classList.add('ever-flipped');
+    playClick();
+  });
+});
+</script>
+</body>
+</html>
